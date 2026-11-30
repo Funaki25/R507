@@ -50,6 +50,9 @@ jobs:
     - name: PHPStan Static Analysis
       run: vendor/bin/phpstan analyse --no-progress
 
+    - name: PHP CS Fixer
+      run: vendor/bin/php-cs-fixer fix --dry-run --diff
+
     - name: Setup test database
       run: |
         php bin/console doctrine:migrations:migrate --no-interaction
