@@ -41,6 +41,26 @@ jobs:
     - name: Validate composer.json and composer.lock
       run: composer validate --strict
 
+    - name: Get Composer Cache Directory
+      id: composer-cache
+      run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Composer dependencies
+      uses: actions/cache@v4
+      with:
+        path: ${{ steps.composer-cache.outputs.dir }}
+        key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-composer-
+
+    - name: Cache Symfony
+      uses: actions/cache@v4
+      with:
+        path: |
+          var/cache
+          public/build
+        key: ${{ runner.os }}-symfony-${{ hashFiles('**/composer.lock', 'config/**') }}
+
     - name: Install dependencies
       run: composer install --prefer-dist --no-progress
 
